@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEA I – Winner Screen</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="winnerConfetti" aria-hidden="true"></canvas>
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <div class="brand-title">DEA I <span class="muted">| Winner Screen</span></div>
+        <div class="brand-sub">The right decision. Every time.</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a class="btn btn-ghost" href="index.html">Replay Demo</a>
+      <a class="btn btn-ghost" href="before_after.html">Before vs DEA I</a>
+      <a class="btn btn-primary" href="scale.html">Vision to Scale →</a>
+    </div>
+  </div>
+
+  <div class="winner">
+    <div class="winner-bg"></div>
+
+    <div class="winner-card">
+      <div class="winner-kicker">DEA I – Decision Enablement AI</div>
+
+      <div class="winner-hero">
+        <div class="winner-burst" id="winnerBurst"></div>
+        <div class="halo"></div>
+        <img class="winner-robot" src="dea_i_robot.png" alt="DEA I Robot"/>
+      </div>
+
+      <h1 class="winner-title">The Right Decision. Every Time.</h1>
+      <p class="winner-sub">Smarter sourcing. Lower risk. Built‑in inclusion.</p>
+
+      <div class="winner-tiles">
+        <div class="tile tile-blue">
+          <div class="tile-label">VALUE</div>
+          <div class="tile-value">4–7% CPP Reduction</div>
+          <div class="tile-note">Volume leverage + rate cards + competition</div>
+        </div>
+
+        <div class="tile tile-yellow">
+          <div class="tile-label">RESILIENCE</div>
+          <div class="tile-value">Risk Reduced by Design</div>
+          <div class="tile-note">No monopoly • No surprises • No scramble</div>
+        </div>
+
+        <div class="tile tile-green">
+          <div class="tile-label">INCLUSION</div>
+          <div class="tile-value">Diverse Suppliers by Default</div>
+          <div class="tile-note">Embedded at intake — not later</div>
+        </div>
+      </div>
+
+      <div class="winner-confidence">
+        <div class="winner-confidence-head">
+          <div class="winner-confidence-label">Decision Confidence</div>
+          <div class="winner-confidence-value" id="finalConfidence">95%</div>
+        </div>
+        <div class="winner-confidence-meter">
+          <div class="winner-confidence-bar" id="finalBar"></div>
+        </div>
+        <div class="winner-confidence-foot">Explainable • Governed • Human‑verified</div>
+      </div>
+
+      <div class="winner-quote">
+        “DEA I turns Source‑to‑Pay into a system that learns — and makes good decisions unavoidable.”
+        <div class="muted small" style="margin-top:10px;">Direct Mail use case • Illustrative outputs only • No real supplier data</div>
+      </div>
+
+      <div class="winner-actions">
+        <a class="btn btn-secondary" href="recommendations.html">View Recommendations</a>
+        <a class="btn btn-primary" href="index.html">Replay Demo →</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Animate confidence bar
+    const bar = document.getElementById("finalBar");
+    setTimeout(()=>{ bar.style.width = "95%"; }, 250);
+  </script>
+
+<script>
+  // Tasteful confetti burst (Synchrony blue + gold), auto-runs on Winner Screen
+  (function(){
+    const canvas = document.getElementById('winnerConfetti');
+    const burst = document.getElementById('winnerBurst');
+    if (burst) { setTimeout(()=> burst.classList.add('play'), 180); }
+
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const DPR = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+
+    function resize(){
+      canvas.width = Math.floor(window.innerWidth * DPR);
+      canvas.height = Math.floor(window.innerHeight * DPR);
+      canvas.style.width = window.innerWidth + 'px';
+      canvas.style.height = window.innerHeight + 'px';
+      ctx.setTransform(DPR,0,0,DPR,0,0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const colors = ['#0057B8', '#FFD100', '#E8EDF5', '#3DDC97'];
+    const gravity = 0.18;
+    const wind = 0.02;
+    const pieces = [];
+
+    function rand(min, max){ return Math.random() * (max - min) + min; }
+    const originX = window.innerWidth * 0.5;
+    const originY = window.innerHeight * 0.18;
+
+    const count = 160;
+    for (let i=0;i<count;i++){
+      pieces.push({
+        x: originX + rand(-40, 40),
+        y: originY + rand(-20, 20),
+        vx: rand(-2.2, 2.2),
+        vy: rand(-2.0, 1.2),
+        rot: rand(0, Math.PI*2),
+        vr: rand(-0.18, 0.18),
+        size: rand(6, 12),
+        color: colors[Math.floor(Math.random()*colors.length)],
+        life: rand(70, 120)
+      });
+    }
+
+    let t = 0;
+    function draw(){
+      t++;
+      ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+
+      for (const p of pieces){
+        p.vy += gravity;
+        p.vx += wind * Math.sin(t/18);
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        p.life -= 1;
+
+        const a = Math.max(0, Math.min(1, p.life / 40));
+        ctx.globalAlpha = a;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+
+        const w = p.size;
+        const h = p.size * 0.6;
+        const r = 2.2;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.moveTo(-w/2 + r, -h/2);
+        ctx.lineTo(w/2 - r, -h/2);
+        ctx.quadraticCurveTo(w/2, -h/2, w/2, -h/2 + r);
+        ctx.lineTo(w/2, h/2 - r);
+        ctx.quadraticCurveTo(w/2, h/2, w/2 - r, h/2);
+        ctx.lineTo(-w/2 + r, h/2);
+        ctx.quadraticCurveTo(-w/2, h/2, -w/2, h/2 - r);
+        ctx.lineTo(-w/2, -h/2 + r);
+        ctx.quadraticCurveTo(-w/2, -h/2, -w/2 + r, -h/2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (let i=pieces.length-1;i>=0;i--){
+        const p = pieces[i];
+        if (p.life <= 0 || p.y > window.innerHeight + 80) pieces.splice(i,1);
+      }
+
+      if (pieces.length > 0 && t < 240){
+        requestAnimationFrame(draw);
+      } else {
+        ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+      }
+    }
+    requestAnimationFrame(draw);
+  })();
+</script>
+
+</body>
+</html>
